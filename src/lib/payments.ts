@@ -33,7 +33,7 @@ async function getAccessToken(): Promise<string> {
 // Create a subscription and return its ID (pass to PayPal hosted page)
 export async function createSubscription(planId: string, userId: string): Promise<string> {
   const token = await getAccessToken()
-  const appUrl = process.env.APP_URL || 'https://casecounsel.app'
+  const appUrl = process.env.APP_URL || 'https://casecounsel.vercel.app'
   const res = await fetch('https://api-m.paypal.com/v1/billing/subscriptions', {
     method: 'POST',
     headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
