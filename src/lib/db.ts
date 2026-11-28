@@ -1,0 +1,68 @@
+// Neon database client
+// Use this for direct SQL queries from server-side code / API routes
+
+export const DATABASE_URL = import.meta.env.DATABASE_URL || process.env.DATABASE_URL || ''
+
+// Types for our database (identical to former supabase.ts types)
+export type Case = {
+  id: string
+  user_id: string
+  title: string
+  practice_area: 'family' | 'personal_injury' | 'employment' | 'contract'
+  status: 'active' | 'archived' | 'closed'
+  created_at: string
+  updated_at: string
+  metadata: Record<string, any>
+}
+
+export type Event = {
+  id: string
+  case_id: string
+  user_id: string
+  title: string
+  description: string | null
+  event_date: string
+  event_time: string | null
+  labels: string[]
+  source_document_id: string | null
+  highlight_refs: any[]
+  created_at: string
+  updated_at: string
+}
+
+export type Document = {
+  id: string
+  case_id: string
+  user_id: string
+  filename: string
+  file_path: string
+  file_size: number
+  mime_type: string
+  page_count: number | null
+  ocr_text: string | null
+  embedding: number[] | null
+  created_at: string
+}
+
+export type Highlight = {
+  id: string
+  document_id: string
+  event_id: string
+  page_number: number
+  rect: { x: number; y: number; width: number; height: number }
+  text: string | null
+  color: string
+  created_at: string
+}
+
+export type Exhibit = {
+  id: string
+  case_id: string
+  document_id: string
+  exhibit_number: string
+  exhibit_label: string | null
+  stamped_at: string
+  stamped_by: string
+  page_range: string | null
+  created_at: string
+}
