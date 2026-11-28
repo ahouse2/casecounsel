@@ -18,7 +18,7 @@ export default defineConfig({
           vendor: ['react', 'react-dom', '@tanstack/react-query'],
           pdf: ['pdfjs-dist'],
           fabric: ['fabric'],
-          supabase: ['@supabase/supabase-js'],
+          auth: ['better-auth'],
         },
       },
     },
