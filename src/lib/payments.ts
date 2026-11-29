@@ -1,13 +1,14 @@
-// PayPal payments integration
-// Frontend: @paypal/react-paypal-js
-// Backend: PayPal REST API (subscriptions)
+// Client-side PayPal configuration.
+//
+// SAFETY: everything in this file is inlined into the browser bundle by Vite.
+// Only VITE_-prefixed values may appear here. Access tokens, the client
+// secret and webhook verification live in api/_lib/paypal.ts and must never
+// be imported from src/.
 
 export { PayPalScriptProvider, PayPalButtons } from '@paypal/react-paypal-js'
 
-// Public client ID — safe to expose to browser
 export const PAYPAL_CLIENT_ID = import.meta.env.VITE_PAYPAL_CLIENT_ID || ''
 
-// Subscription plan IDs — created in PayPal dashboard
 export const PAYPAL_PLANS = {
   solo: import.meta.env.VITE_PAYPAL_PLAN_SOLO || '',
   firm: import.meta.env.VITE_PAYPAL_PLAN_FIRM || '',
@@ -15,64 +16,47 @@ export const PAYPAL_PLANS = {
 
 export type PlanKey = keyof typeof PAYPAL_PLANS
 
-// ── Server-side helpers ────────────────────────────────────────────────────
-
-async function getAccessToken(): Promise<string> {
-  const auth = Buffer.from(
-    `${process.env.PAYPAL_CLIENT_ID}:${process.env.PAYPAL_CLIENT_SECRET}`
-  ).toString('base64')
-  const res = await fetch('https://api-m.paypal.com/v1/oauth2/token', {
-    method: 'POST',
-    headers: { Authorization: `Basic ${auth}`, 'Content-Type': 'application/x-www-form-urlencoded' },
-    body: 'grant_type=client_credentials',
-  })
-  const { access_token } = await res.json()
-  return access_token
+export interface PlanDetail {
+  key: PlanKey
+  name: string
+  price: string
+  cadence: string
+  blurb: string
+  features: string[]
 }
 
-// Create a subscription and return its ID (pass to PayPal hosted page)
-export async function createSubscription(planId: string, userId: string): Promise<string> {
-  const token = await getAccessToken()
-  const appUrl = process.env.APP_URL || 'https://casecounsel.vercel.app'
-  const res = await fetch('https://api-m.paypal.com/v1/billing/subscriptions', {
-    method: 'POST',
-    headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
-    body: JSON.stringify({
-      plan_id: planId,
-      custom_id: userId,
-      application_context: {
-        brand_name: 'CaseCounsel',
-        return_url: `${appUrl}/dashboard?payment=success`,
-        cancel_url: `${appUrl}/pricing?payment=cancelled`,
-        user_action: 'SUBSCRIBE_NOW',
-      },
-    }),
-  })
-  const sub = await res.json()
-  if (!sub.id) throw new Error(`PayPal error: ${JSON.stringify(sub)}`)
-  return sub.id
-}
+export const PLAN_DETAILS: PlanDetail[] = [
+  {
+    key: 'solo',
+    name: 'Solo',
+    price: '$49',
+    cadence: '/month',
+    blurb: 'For the single practitioner.',
+    features: [
+      'Unlimited cases',
+      'Timeline and evidence organiser',
+      'Exhibit stamping and binders',
+      'Document OCR and search',
+      'Courtroom presentation mode',
+    ],
+  },
+  {
+    key: 'firm',
+    name: 'Firm',
+    price: '$99',
+    cadence: '/month',
+    blurb: 'For teams sharing a matter.',
+    features: [
+      'Everything in Solo',
+      'Multi-seat access',
+      'Shared case workspaces',
+      'Role-based permissions',
+      'Priority support',
+    ],
+  },
+]
 
-// Verify an incoming webhook event
-export async function verifyWebhook(
-  webhookId: string,
-  headers: Record<string, string>,
-  body: string
-): Promise<boolean> {
-  const token = await getAccessToken()
-  const res = await fetch('https://api-m.paypal.com/v1/notifications/verify-webhook-signature', {
-    method: 'POST',
-    headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
-    body: JSON.stringify({
-      webhook_id: webhookId,
-      auth_algo: headers['paypal-auth-algo'],
-      cert_url: headers['paypal-cert-url'],
-      transmission_id: headers['paypal-transmission-id'],
-      transmission_sig: headers['paypal-transmission-sig'],
-      transmission_time: headers['paypal-transmission-time'],
-      webhook_event: JSON.parse(body),
-    }),
-  })
-  const { verification_status } = await res.json()
-  return verification_status === 'SUCCESS'
+/** True when the build has real PayPal values compiled in. */
+export function paypalConfigured(): boolean {
+  return Boolean(PAYPAL_CLIENT_ID && PAYPAL_PLANS.solo && PAYPAL_PLANS.firm)
 }

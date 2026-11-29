@@ -10,11 +10,13 @@ import Exhibits from './pages/Exhibits'
 import Courtroom from './pages/Courtroom'
 import Settings from './pages/Settings'
 import Auth from './pages/Auth'
+import Pricing from './pages/Pricing'
 
 function AppRoutes() {
   return (
     <Routes>
       <Route path="/auth" element={<Auth />} />
+      <Route path="/pricing" element={<Pricing />} />
       <Route element={<Layout />}>
         <Route path="/" element={<Dashboard />} />
         <Route path="/case/:caseId" element={<CaseView />}>
