@@ -11,13 +11,20 @@ import Courtroom from './pages/Courtroom'
 import Settings from './pages/Settings'
 import Auth from './pages/Auth'
 import Pricing from './pages/Pricing'
+import RequireSubscription from './components/RequireSubscription'
 
 function AppRoutes() {
   return (
     <Routes>
       <Route path="/auth" element={<Auth />} />
       <Route path="/pricing" element={<Pricing />} />
-      <Route element={<Layout />}>
+      <Route
+        element={
+          <RequireSubscription>
+            <Layout />
+          </RequireSubscription>
+        }
+      >
         <Route path="/" element={<Dashboard />} />
         <Route path="/case/:caseId" element={<CaseView />}>
           <Route index element={<Timeline />} />

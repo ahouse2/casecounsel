@@ -6,6 +6,7 @@ import {
   Monitor, 
   Settings,
   Scale,
+  CreditCard,
   Brain
 } from 'lucide-react'
 import { useAuth } from '../hooks/useAuth'
@@ -65,6 +66,13 @@ export default function Layout() {
         </nav>
         
         <div className="p-4 border-t border-white/10">
+          <NavLink
+            to="/pricing"
+            className="flex items-center gap-3 px-3 py-2 rounded-lg text-casecounsel-muted hover:text-white hover:bg-white/5 transition-colors"
+          >
+            <CreditCard className="w-5 h-5" />
+            Plans
+          </NavLink>
           <NavLink
             to="/settings"
             className="flex items-center gap-3 px-3 py-2 rounded-lg text-casecounsel-muted hover:text-white hover:bg-white/5 transition-colors"
