@@ -45,18 +45,31 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return () => subscription.unsubscribe()
   }, [])
 
+  // BetterAuth has no push subscription, so state is refreshed explicitly
+  // after any call that changes it. Without this a successful sign-in would
+  // not register until the window regained focus.
+  const refresh = async () => {
+    const { data: { session } } = await supabase.auth.getSession()
+    setSession(session as AuthSession | null)
+    setUser((session as any)?.user ?? null)
+  }
+
   const signIn = async (email: string, password: string) => {
     const { error } = await supabase.auth.signInWithPassword({ email, password })
+    if (!error) await refresh()
     return { error: error as Error | null }
   }
 
   const signUp = async (email: string, password: string) => {
     const { error } = await supabase.auth.signUp({ email, password })
+    if (!error) await refresh()
     return { error: error as Error | null }
   }
 
   const signOut = async () => {
     await supabase.auth.signOut()
+    setSession(null)
+    setUser(null)
   }
 
   return (
